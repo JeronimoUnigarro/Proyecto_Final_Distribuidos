@@ -1,0 +1,140 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"      # AMQP
+      - "15672:15672"    # Management UI
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+
+  transaction_api:
+    build: ./transaction_api
+    container_name: transaction_api
+    environment:
+      - RABBITMQ_URL=amqp://rabbitmq
+      - PORT=3000
+    depends_on:
+      - rabbitmq
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./volumes/transaction_api:/data
+
+  transaction_processor:
+    build: ./transaction_processor
+    container_name: transaction_processor
+    environment:
+      - RABBITMQ_URL=amqp://rabbitmq
+      - KAFKA_BROKER=kafka:9092
+    depends_on:
+      - rabbitmq
+      - kafka
+    volumes:
+      - ./volumes/transaction_processor:/data
+
+  fraud_detector:
+    build: ./fraud_detector
+    container_name: fraud_detector
+    environment:
+      - KAFKA_BROKER=kafka:9092
+    depends_on:
+      - kafka
+    volumes:
+      - ./volumes/fraud_detector:/data
+
+  dashboard_aggregator:
+    build: ./dashboard_aggregator
+    container_name: dashboard_aggregator
+    environment:
+      - KAFKA_BROKER=kafka:9092
+      - WS_PORT=8081
+    depends_on:
+      - kafka
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./volumes/dashboard_aggregator:/data
+
+  notification_router:
+    build: ./notification_router
+    container_name: notification_router
+    environment:
+      - KAFKA_BROKER=kafka:9092
+      - RABBITMQ_URL=amqp://rabbitmq
+    depends_on:
+      - kafka
+      - rabbitmq
+    volumes:
+      - ./volumes/notification_router:/data
+
+  transaction_generator:
+    build: ./transaction_generator
+    container_name: transaction_generator
+    environment:
+      - RABBITMQ_URL=amqp://rabbitmq
+      - RATE_MS=2000
+    depends_on:
+      - rabbitmq
+    volumes:
+      - ./volumes/transaction_generator:/data
+
+  ad_generator:
+    build: ./ad_generator
+    container_name: ad_generator
+    environment:
+      - RABBITMQ_URL=amqp://rabbitmq
+    depends_on:
+      - rabbitmq
+    volumes:
+      - ./volumes/ad_generator:/data
+
+  email_worker:
+    build: ./email_worker
+    container_name: email_worker
+    environment:
+      - RABBITMQ_URL=amqp://rabbitmq
+    depends_on:
+      - rabbitmq
+    volumes:
+      - ./volumes/email_worker:/data
+
+  nginx:
+    image: nginx:alpine
+    container_name: dashboard_nginx
+    depends_on:
+      - dashboard_aggregator
+    ports:
+      - "8080:80"
+    volumes:
+      - ./dashboard:/usr/share/nginx/html:ro

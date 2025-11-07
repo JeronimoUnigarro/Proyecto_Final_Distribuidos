@@ -1,0 +1,14 @@
+{
+  "name": "transaction_processor",
+  "version": "1.0.0",
+  "description": "Consumes transfer commands from RabbitMQ, validates funds and writes events to Kafka",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.3",
+    "kafkajs": "^2.2.4"
+  }
+}

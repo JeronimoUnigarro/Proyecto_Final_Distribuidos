@@ -1,0 +1,12 @@
+{
+  "name": "notification_router",
+  "version": "1.0.0",
+  "description": "Routes Kafka ledger events to RabbitMQ email queue when COMPLETED",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": { "start": "node src/index.js" },
+  "dependencies": {
+    "amqplib": "^0.10.3",
+    "kafkajs": "^2.2.4"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "transaction_generator",
+  "version": "1.0.0",
+  "description": "Publishes transfer commands to RabbitMQ every N milliseconds",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": { "start": "node src/index.js" },
+  "dependencies": {
+    "amqplib": "^0.10.3",
+    "uuid": "^9.0.1"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "transaction_api",
+  "version": "1.0.0",
+  "description": "HTTP API to publish transfer commands to RabbitMQ",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.3",
+    "express": "^4.18.2",
+    "uuid": "^9.0.1"
+  }
+}

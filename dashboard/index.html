@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard de Transacciones (P2P)</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 20px; }
+      h1 { margin-bottom: 8px; }
+      table { border-collapse: collapse; width: 100%; }
+      th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+      tr.suspicious { background: #ffe5e5; color: #a00; }
+      .status { font-weight: 600; }
+      .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+      .badge.ok { background: #e3f9e5; color: #0a6; }
+      .badge.fail { background: #fdecea; color: #c00; }
+      .badge.susp { background: #fff3cd; color: #a66; }
+      #conn { margin-bottom: 12px; }
+    </style>
+  </head>
+  <body>
+    <h1>Dashboard de Transacciones</h1>
+    <div id="conn">Conectando a WebSocket...</div>
+    <table>
+      <thead>
+        <tr>
+          <th>TX ID</th>
+          <th>From</th>
+          <th>To</th>
+          <th>Monto</th>
+          <th>Estado</th>
+          <th>Fraude</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <script>
+      const rowsEl = document.getElementById('rows');
+      const connEl = document.getElementById('conn');
+      const ws = new WebSocket('ws://localhost:8081');
+      const state = new Map();
+
+      function render(tx) {
+        state.set(tx.tx_id, tx);
+        let tr = document.getElementById(tx.tx_id);
+        const sus = !!tx.suspicious;
+        const status = (tx.status || '').toUpperCase();
+        if (!tr) {
+          tr = document.createElement('tr');
+          tr.id = tx.tx_id;
+          rowsEl.appendChild(tr);
+        }
+        tr.className = sus ? 'suspicious' : '';
+        tr.innerHTML = `
+          <td>${tx.tx_id}</td>
+          <td>${tx.from_user || ''}</td>
+          <td>${tx.to_user || ''}</td>
+          <td>${tx.amount ?? ''}</td>
+          <td class="status">
+            <span class="badge ${status === 'COMPLETED' ? 'ok' : status === 'REJECTED' ? 'fail' : ''}">${status}</span>
+          </td>
+          <td>
+            ${sus ? '<span class="badge susp">SOSPECHOSA</span>' : ''}
+          </td>
+        `;
+      }
+
+      ws.addEventListener('open', () => { connEl.textContent = 'Conectado al agregador'; });
+      ws.addEventListener('close', () => { connEl.textContent = 'Desconectado'; });
+      ws.addEventListener('message', (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === 'snapshot') {
+            msg.data.forEach(render);
+          } else if (msg.type === 'transaction_update' || msg.type === 'fraud_alert') {
+            render(msg.data);
+          }
+        } catch (e) { console.error('WS parse error', e); }
+      });
+    </script>
+  </body>
+</html>

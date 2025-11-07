@@ -1,0 +1,1 @@
+Note: This file intentionally left blank to keep folder structure consistent.

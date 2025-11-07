@@ -1,0 +1,11 @@
+{
+  "name": "email_worker",
+  "version": "1.0.0",
+  "description": "Consumes email_queue and simulates sending emails",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": { "start": "node src/index.js" },
+  "dependencies": {
+    "amqplib": "^0.10.3"
+  }
+}

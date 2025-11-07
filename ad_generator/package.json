@@ -1,0 +1,11 @@
+{
+  "name": "ad_generator",
+  "version": "1.0.0",
+  "description": "Publishes advertisement messages to RabbitMQ email_queue every 30 seconds",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": { "start": "node src/index.js" },
+  "dependencies": {
+    "amqplib": "^0.10.3"
+  }
+}

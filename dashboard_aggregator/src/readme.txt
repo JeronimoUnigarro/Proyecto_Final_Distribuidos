@@ -1,0 +1,1 @@
+Note: Placeholder to ensure folder creation. Real code exists in index.js.

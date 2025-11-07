@@ -1,0 +1,13 @@
+{
+  "name": "fraud_detector",
+  "version": "1.0.0",
+  "description": "Consumes transactions_log and publishes fraud_alerts when amount exceeds threshold",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "kafkajs": "^2.2.4"
+  }
+}
