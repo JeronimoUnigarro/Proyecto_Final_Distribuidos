@@ -39,9 +39,9 @@ async function startKafka() {
           try {
             const payload = JSON.parse(message.value?.toString() || '{}');
             if (topic === LEDGER_TOPIC) {
-              const { tx_id, amount, status } = payload;
+              const { tx_id, amount, status, from_user, to_user } = payload;
               const prev = state.get(tx_id) || { tx_id, suspicious: false };
-              const next = { ...prev, amount, status };
+              const next = { ...prev, amount, status, from_user, to_user };
               state.set(tx_id, next);
               broadcast({ type: 'transaction_update', data: next });
               console.log('[dashboard_aggregator] Ledger update', next);
