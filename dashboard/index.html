@@ -38,7 +38,7 @@
     <script>
       const rowsEl = document.getElementById('rows');
       const connEl = document.getElementById('conn');
-      const ws = new WebSocket('ws://localhost:8081');
+      const ws = new WebSocket(`ws://${location.hostname}:8081`);
       const state = new Map();
 
       function render(tx) {
